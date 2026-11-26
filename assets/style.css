@@ -1,0 +1,422 @@
+/* ============================================================
+   资安 · 万象墨境 — 官方下载页
+   样式层级：背景长卷 → 纸色蒙版 → 纸纹颗粒 → 按钮区
+   ============================================================ */
+
+:root {
+  --paper:        #f2e2ce;
+  --paper-hi:     #fbf5ea;
+  --ink:          #17181a;
+  --ink-soft:     rgba(23, 24, 26, .58);
+  --ink-faint:    rgba(23, 24, 26, .34);
+  --seal:         #b4452f;
+  --ease:         cubic-bezier(.22, .61, .36, 1);
+  --shadow:       0 22px 40px -24px rgba(40, 30, 22, .62);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html,
+body { height: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+               "Noto Sans SC", "Source Han Sans SC", system-ui, -apple-system,
+               "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------------- 背景长卷 ---------------- */
+
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--paper);
+  background-image: url("bg.webp");
+  background-repeat: no-repeat;
+  /* 0% 而不是 50%：宽高比小于 16:9 的屏幕上 cover 会裁掉两侧，
+     贴左取景才保得住左上角的题字 */
+  background-position: 0% 50%;
+  background-size: cover;
+  transform: scale(1.02);
+  animation: breathe 28s var(--ease) infinite alternate;
+  will-change: transform;
+}
+
+/* 竖屏：整幅画横过来放不下，改成「上图下签」——
+   画面按原比例铺满上部，底边渐隐进纸色，按钮落在纸上 */
+@media (orientation: portrait) {
+  .bg {
+    inset: 0 0 auto 0;
+    width: 100%;
+    height: auto;
+    max-height: calc(100svh - 240px);
+    aspect-ratio: 1320 / 1536;
+    background-image: url("bg-portrait.webp");
+    background-position: 50% 0;
+    background-size: cover;
+    transform: none;
+    animation: none;
+  }
+
+  .bg::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 24%;
+    background: linear-gradient(to bottom,
+      rgba(242, 226, 206, 0) 0%,
+      rgba(242, 226, 206, .42) 46%,
+      rgba(242, 226, 206, .88) 78%,
+      var(--paper) 100%);
+  }
+}
+
+@keyframes breathe {
+  from { transform: scale(1.02); }
+  to   { transform: scale(1.06); }
+}
+
+/* 纸色蒙版：底部渐入纸色，让按钮落在干净的纸面上 */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to top,
+      #f4e7d6 0%,
+      rgba(244, 231, 214, .94) 8%,
+      rgba(244, 231, 214, .58) 19%,
+      rgba(244, 231, 214, .18) 31%,
+      rgba(244, 231, 214, 0) 44%),
+    radial-gradient(120% 78% at 50% 104%, rgba(246, 236, 220, .55), rgba(246, 236, 220, 0) 62%);
+}
+
+/* 纸纹颗粒 */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: .16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* ---------------- 按钮区 ---------------- */
+
+.stage {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  min-height: 100svh;
+  padding: 0 22px calc(28px + env(safe-area-inset-bottom));
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 4px;
+}
+
+/* 按钮本体 */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 250px;
+  padding: 15px 28px 15px 22px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  color: var(--ink);
+  background: rgba(252, 246, 236, .58);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), var(--shadow);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  backdrop-filter: blur(12px) saturate(130%);
+  transition: transform .42s var(--ease),
+              box-shadow .42s var(--ease),
+              background-color .3s var(--ease),
+              border-color .3s var(--ease),
+              color .3s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn__icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+
+.btn__icon svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.btn__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.1;
+}
+
+.btn__text strong {
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+
+.btn__text small {
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: .14em;
+  opacity: .72;
+}
+
+/* Android：墨色实底 */
+.btn--android {
+  color: #f7efe2;
+  background: #1b1c1f;
+  border-color: #1b1c1f;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14),
+              0 18px 34px -18px rgba(20, 16, 12, .8);
+}
+
+/* iOS：宣纸底 + 墨线 */
+.btn--ios {
+  border-color: rgba(23, 24, 26, .22);
+}
+
+/* 悬停 / 按下 */
+@media (hover: hover) {
+  .btn:hover {
+    transform: translateY(-3px);
+  }
+
+  .btn--android:hover {
+    background: #26272b;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18),
+                0 26px 44px -20px rgba(20, 16, 12, .85);
+  }
+
+  .btn--ios:hover {
+    background: rgba(252, 246, 236, .86);
+    border-color: rgba(23, 24, 26, .34);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8),
+                0 26px 44px -20px rgba(40, 30, 22, .55);
+  }
+}
+
+.btn:active {
+  transform: translateY(-1px) scale(.988);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 3px;
+}
+
+/* 不可用（App Store 链接尚未填写） */
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  color: var(--ink-soft);
+  border-color: rgba(23, 24, 26, .16);
+  background: rgba(250, 244, 234, .42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 10px 22px -18px rgba(40, 30, 22, .5);
+}
+
+/* 当前设备对应的按钮：一圈很淡的朱砂描边 */
+.btn--current {
+  outline: 2px solid rgba(180, 69, 47, .38);
+  outline-offset: 2px;
+}
+
+/* ---------------- 说明文字 ---------------- */
+
+.hint,
+.legal {
+  margin: 0;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  letter-spacing: .22em;
+  text-indent: .22em;
+}
+
+.legal {
+  color: var(--ink-faint);
+  font-size: 10.5px;
+  letter-spacing: .16em;
+  text-indent: .16em;
+}
+
+/* ---------------- 微信提示条 ---------------- */
+
+.wechat-tip {
+  position: fixed;
+  z-index: 6;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: calc(10px + env(safe-area-inset-top)) 46px 10px 18px;
+  color: #fdf6ea;
+  background: rgba(27, 28, 31, .9);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-size: 12.5px;
+  line-height: 1.5;
+  letter-spacing: .04em;
+}
+
+.wechat-tip[hidden] { display: none; }
+
+/* ---------------- 轻提示 ---------------- */
+
+.toast {
+  position: fixed;
+  z-index: 7;
+  left: 50%;
+  bottom: 132px;
+  width: max-content;
+  max-width: calc(100vw - 40px);
+  padding: 11px 20px;
+  border-radius: 999px;
+  color: #fdf6ea;
+  background: rgba(23, 24, 26, .92);
+  box-shadow: 0 16px 30px -18px rgba(20, 16, 12, .9);
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: .06em;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 10px);
+  pointer-events: none;
+  transition: opacity .32s var(--ease), transform .32s var(--ease);
+}
+
+.toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------------- 入场 ----------------
+   fill-mode 用 backwards 而不是 both：动画结束后把 transform 交还给
+   :hover / :active，否则按钮会一直是「已经落地」的状态，抬不起来 */
+
+.cta .btn {
+  animation: rise .9s var(--ease) backwards;
+}
+
+.cta .btn:nth-child(1) { animation-delay: .18s; }
+.cta .btn:nth-child(2) { animation-delay: .28s; }
+
+.hint  { animation: fade 1s var(--ease) .5s backwards; }
+.legal { animation: fade 1s var(--ease) .62s backwards; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ---------------- 竖屏：按钮竖排落在纸上 ---------------- */
+
+@media (orientation: portrait) {
+  /* 画面已由 .bg::after 渐隐到纸色，蒙版只保留极淡的顶部过渡 */
+  .veil { background: none; }
+
+  .stage {
+    gap: 12px;
+    justify-content: flex-end;
+    padding-bottom: calc(34px + env(safe-area-inset-bottom));
+  }
+
+  .cta {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 348px;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .btn {
+    min-width: 0;
+    width: 100%;
+    padding: 15px 22px 15px 20px;
+    /* 纸上不再需要玻璃拟态，改为实心纸底 + 细墨线 */
+    background: var(--paper-hi);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9),
+                0 16px 30px -22px rgba(40, 30, 22, .7);
+  }
+
+  .btn--android {
+    background: #1b1c1f;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14),
+                0 18px 30px -20px rgba(20, 16, 12, .85);
+  }
+
+  .btn__text strong { font-size: 16px; }
+
+  .toast {
+    font-size: 12.5px;
+    border-radius: 16px;
+  }
+}
+
+/* ---------------- 窄横屏 / 横置手机 ---------------- */
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .stage { padding-bottom: calc(16px + env(safe-area-inset-bottom)); gap: 8px; }
+  .btn { padding: 11px 24px 11px 18px; min-width: 226px; }
+  .btn__text strong { font-size: 15px; }
+  .btn__text small { font-size: 10.5px; }
+  .hint, .legal { display: none; }
+  .veil {
+    background: linear-gradient(to top,
+      #f4e7d6 0%,
+      rgba(244, 231, 214, .9) 12%,
+      rgba(244, 231, 214, .4) 26%,
+      rgba(244, 231, 214, 0) 42%);
+  }
+}
+
+/* ---------------- 可达性 ---------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .bg { animation: none; }
+  .cta .btn,
+  .hint,
+  .legal { animation: none; }
+  .btn { transition: none; }
+}
