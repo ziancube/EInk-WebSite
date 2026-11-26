@@ -251,9 +251,12 @@ body {
 
 /* 当前设备对应的按钮：一圈很淡的朱砂描边 */
 .btn--current {
-  outline: 2px solid rgba(180, 69, 47, .38);
+  outline: 2px solid rgba(180, 69, 47, .32);
   outline-offset: 2px;
 }
+
+/* iPhone / iPad 上把 App Store 排到前面（链接还没填时不挪，免得先看到灰按钮） */
+.is-ios .btn--ios:not([aria-disabled]) { order: -1; }
 
 /* ---------------- 说明文字 ---------------- */
 
